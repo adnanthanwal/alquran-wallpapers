@@ -61,6 +61,7 @@ jobs:
           IG_TOKEN: ${{ secrets.IG_TOKEN }}
           MEDIA_BASE_URL: https://raw.githubusercontent.com/${{ github.repository }}/main/out/${{ env.DAY }}
           CAPTION_FILE: caption.txt
+          MANIFEST: out/${{ env.DAY }}/manifest.json
         run: |
           sleep 20
           python3 src/publish.py --only "${{ github.event.inputs.only || 'both' }}"

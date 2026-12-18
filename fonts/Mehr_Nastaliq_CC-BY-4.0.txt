@@ -1,0 +1,6 @@
+Mehr Nastaliq Web
+Copyright (c) 2017 by Center for Speech and Language Technologies (CSaLT), Information Technology University (ITU) Punjab, Pakistan.
+Designers: Nasrullah Mehr, Muhammad Zeeshan Nasar.
+License: Creative Commons Attribution 4.0 International (CC BY 4.0)
+https://creativecommons.org/licenses/by/4.0/
+Used in this app as an optional Urdu font. No changes were made to the font.
