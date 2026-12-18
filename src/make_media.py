@@ -2,13 +2,15 @@
 """Daily media maker for the Al-Quran (Kanzul-Iman) Instagram account, using the app's own picture design (src/dpart.py).
 
 Main colour is ALWAYS the same (MAIN_STYLE = 3 = Maroon) so the Instagram grid looks unified.
-Carousel (1080x1080, 7 pictures), in this order:
-  1) Maroon couplet (the cover: the whole Instagram grid is Maroon)
-  2-5) four more couplets, each in a DIFFERENT colour (rotates daily through the other 14 colours)
-  6) the app card (Maroon)
-  7) all 15 app colours together on one picture
+Each post = ONE couplet. Carousel (1080x1080, 7 pictures):
+  1) Maroon couplet (cover: the whole Instagram grid stays Maroon)
+  2) the same couplet in all 15 app colours on one picture
+  3) app card (Maroon)
+  4-7) the same couplet in 4 other colours (rotating)
+Two posts a day: slot 0 = 5 AM, slot 1 = 10 PM India time (each its own couplet).
+--kind tour = sample promotion post (feature cards instead of 4-7).
 Reel (1080x1920, silent slideshow of the same pictures in the app's Status size).
-Usage: make_media.py OUT_DIR [--offset N]
+Usage: make_media.py OUT_DIR [--offset N] [--slot 0|1] [--kind sher|tour]
 """
 import json, os, subprocess, sys, datetime
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -65,28 +67,41 @@ def colour_sheet(lines, size):
     return base
 
 
-def make(out_dir, offset=0):
+FEATURES = [
+    ("Quran Sharif", ["Kanzul Iman Urdu translation", "15-line IndoPak page layout", "Tap an Arabic word for its meaning", "Bookmarks, notes and highlights", "Tajweed guide and quiz"]),
+    ("Hifz Tools", ["Daily planner: Sabaq, Sabqi, Manzil", "Progress and streak", "Revision reminder"]),
+    ("Namaz", ["Prayer times with alerts", "Namaz ka tareeqa: Shafi'i and Hanafi", "Wudu guide", "Qibla finder"]),
+    ("Dua, Durood and Hadees", ["Daily Duas", "Durood Sharif with audio", "Hadees from well-known books", "Tasbih counter", "Asma-ul-Husna"]),
+    ("Islamic Tools", ["Urdu and Hijri calendar", "Ramazan time table", "Zakat calculator", "Voice search and Smart Search"]),
+    ("Free. No Ads.", ["No in-app purchases", "Google Drive backup", "Game Mode: learn with games", "Download from Google Play"]),
+]
+
+
+def make(out_dir, offset=0, slot=0, kind="sher"):
+    """slot 0 = 5 AM post, slot 1 = 10 PM post; each slot gets its OWN couplet (one couplet per post)."""
     os.makedirs(out_dir, exist_ok=True)
     pool = load_pool()
     day = (datetime.date.today() - START_DAY).days + offset
-    start = (day * 5) % len(pool)
-    picks = [pool[(start + i) % len(pool)] for i in range(5)]
-    # slide 1 = Maroon (the cover the grid shows); slides 2-5 = other colours (rotate daily); then app card; last = all 15 colours
-    others = [OTHER_STYLES[(day * 4 + k) % len(OTHER_STYLES)] for k in range(4)]
-    spec = [("u", picks[0][0], MAIN_STYLE)]
-    for k in range(4):
-        spec.append(("u", picks[k + 1][0], others[k]))
-    spec.append(("promo", None, MAIN_STYLE))
-    spec.append(("sheet", picks[0][0], MAIN_STYLE))
+    couplet = pool[(day * 2 + slot) % len(pool)][0]
+    # the same couplet in 5 colours: Maroon cover + 4 other colours (rotating daily)
+    others = [OTHER_STYLES[(day * 8 + slot * 4 + k) % len(OTHER_STYLES)] for k in range(4)]
+    spec = [("u", couplet, MAIN_STYLE), ("sheet", couplet, MAIN_STYLE), ("promo", None, MAIN_STYLE)]
+    if kind == "tour":
+        cyc = [others[k % 4] for k in range(len(FEATURES))]
+        spec += [("feat", FEATURES[k], cyc[k]) for k in range(len(FEATURES))]
+    else:
+        spec += [("u", couplet, o) for o in others]
     feed, reel = [], []
-    for i, (kind, lines, style) in enumerate(spec, 1):
+    for i, (k, data, style) in enumerate(spec, 1):
         for size, bucket in ((dpart.DP, feed), (dpart.STATUS, reel)):
-            if kind == "promo":
+            if k == "promo":
                 img = dpart.render_promo(size, style)
-            elif kind == "sheet":
-                img = colour_sheet(lines, size)
+            elif k == "sheet":
+                img = colour_sheet(data, size)
+            elif k == "feat":
+                img = dpart.render_feature(size, style, data[0], data[1])
             else:
-                img = dpart.render(lines, BY, size, style)
+                img = dpart.render(data, BY, size, style)
             if size == dpart.DP:
                 p = os.path.join(out_dir, f"slide{i}.jpg")
                 img.save(p, quality=93)
@@ -97,8 +112,8 @@ def make(out_dir, offset=0):
     make_reel(reel, os.path.join(out_dir, "reel.mp4"))
     for p in reel:
         os.remove(p)
-    json.dump({"slides": len(spec), "colours": [dpart.STYLE_NAMES[x] for x in others], "day": day}, open(os.path.join(out_dir, "manifest.json"), "w"))
-    print("day", day, "slides", len(spec), "colours:", [dpart.STYLE_NAMES[x] for x in others])
+    json.dump({"slides": len(spec), "colours": [dpart.STYLE_NAMES[x] for x in others], "day": day, "slot": slot}, open(os.path.join(out_dir, "manifest.json"), "w"))
+    print("day", day, "slot", slot, "slides", len(spec), "colours:", [dpart.STYLE_NAMES[x] for x in others])
 
 
 def make_reel(pngs, out):
@@ -122,5 +137,5 @@ def make_reel(pngs, out):
 
 
 if __name__ == "__main__":
-    off = int(sys.argv[sys.argv.index("--offset") + 1]) if "--offset" in sys.argv else 0
-    make(sys.argv[1], off)
+    arg = lambda n, dflt: sys.argv[sys.argv.index(n) + 1] if n in sys.argv else dflt
+    make(sys.argv[1], int(arg("--offset", 0)), int(arg("--slot", 0)), arg("--kind", "sher"))

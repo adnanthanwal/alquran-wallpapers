@@ -235,7 +235,7 @@ def footer(d, L, w, h, kind, by):
     d.text((w / 2, app_y), APP_NAME, font=ff, fill=L.foot, anchor="ms", stroke_width=1, stroke_fill=L.foot)
 
 
-def render_promo(kind, style):
+def render_promo(kind, style, heading="Quran Kanzul-Iman"):
     """App card in the same design: Urdu title, app name, short list, 'Download on Google Play' button."""
     img, d, L, w, h = base_canvas(kind, style)
     cy = h * (0.30 if kind != DP else 0.20)
@@ -244,7 +244,7 @@ def render_promo(kind, style):
     d.text((w / 2 - (bb[0] + bb[2]) / 2, cy), "قرآنِ کریم  –  کنزالایمان", font=fu, fill=L.text, anchor="ls", direction="rtl", language="ur")
     d.rectangle([w / 2 - w * 0.07, cy + w * 0.06, w / 2 + w * 0.07, cy + w * 0.064], fill=L.accent)
     ft = font(F_ROMAN, w * 0.058)
-    d.text((w / 2, cy + w * 0.16), APP_NAME, font=ft, fill=L.accent, anchor="ms", stroke_width=1, stroke_fill=L.accent)
+    d.text((w / 2, cy + w * 0.16), heading, font=ft, fill=L.accent, anchor="ms", stroke_width=1, stroke_fill=L.accent)
     fl = font(F_ROMAN, w * 0.032)
     for i, t in enumerate(["Quran with Kanzul-Iman translation", "Namaz guide  -  Hifz  -  Baby names", "Wallpapers  -  Naat  -  Arabic words"]):
         d.text((w / 2, cy + w * 0.26 + i * w * 0.055), t, font=fl, fill=L.text, anchor="ms")
@@ -253,6 +253,31 @@ def render_promo(kind, style):
     d.rounded_rectangle([bx, by, bx + bw, by + bh], radius=bh / 2, outline=L.accent, width=4)
     d.text((w / 2, by + bh / 2), "Download on Google Play", font=font(F_ROMAN, w * 0.034), fill=L.text, anchor="mm")
     d.text((w / 2, by + bh + w * 0.06), "Search:  Al-Quran (Kanzul-Iman)", font=font(F_ROMAN, w * 0.027), fill=L.sub, anchor="ms")
+    footer(d, L, w, h, kind, "")
+    return img
+
+
+def render_feature(kind, style, title, bullets, tag=""):
+    """Feature card for promotion posts (same design, English text from the Play Store listing)."""
+    img, d, L, w, h = base_canvas(kind, style)
+    cy = h * (0.30 if kind != DP else 0.22)
+    if tag:
+        d.text((w / 2, cy - w * 0.09), tag, font=font(F_ROMAN, w * 0.028), fill=L.sub, anchor="ms")
+    ft = font(F_ROMAN, w * 0.066)
+    tw_ = d.textlength(title, font=ft)
+    if tw_ > w * 0.78:
+        ft = font(F_ROMAN, w * 0.066 * w * 0.78 / tw_)
+    d.text((w / 2, cy), title, font=ft, fill=L.accent, anchor="ms", stroke_width=1, stroke_fill=L.accent)
+    d.rectangle([w / 2 - w * 0.07, cy + w * 0.03, w / 2 + w * 0.07, cy + w * 0.034], fill=L.accent)
+    fl = font(F_ROMAN, w * 0.036)
+    y = cy + w * 0.13
+    for t in bullets:
+        if d.textlength(t, font=fl) > w * 0.78:
+            f2 = font(F_ROMAN, w * 0.036 * w * 0.78 / d.textlength(t, font=fl))
+        else:
+            f2 = fl
+        d.text((w / 2, y), t, font=f2, fill=L.text, anchor="ms")
+        y += w * 0.075
     footer(d, L, w, h, kind, "")
     return img
 
