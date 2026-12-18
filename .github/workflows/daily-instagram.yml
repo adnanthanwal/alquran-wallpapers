@@ -1,0 +1,66 @@
+name: daily-instagram
+
+on:
+  schedule:
+    - cron: '30 14 * * *'   # 14:30 UTC = 20:00 (8 PM) India time
+  workflow_dispatch:
+    inputs:
+      post:
+        description: 'Post to Instagram now? (false = only make the pictures, nothing is posted)'
+        type: boolean
+        default: false
+      only:
+        description: 'What to post: both / carousel / reel'
+        type: choice
+        options: [both, carousel, reel]
+        default: both
+      offset:
+        description: 'Shift the day number (to pick other couplets)'
+        default: '0'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: daily-instagram
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install tools
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg libraqm0 libfribidi0 libharfbuzz0b
+          pip install pillow numpy
+      - name: Make pictures and reel
+        run: |
+          DAY=$(TZ=Asia/Kolkata date +%Y-%m-%d)
+          echo "DAY=$DAY" >> "$GITHUB_ENV"
+          python3 src/make_media.py "out/$DAY" --offset "${{ github.event.inputs.offset || '0' }}"
+      - name: Keep only the last 3 days
+        run: |
+          ls -1d out/*/ 2>/dev/null | sort | head -n -3 | xargs -r rm -rf
+      - name: Save pictures in the repo (Instagram needs a public link)
+        run: |
+          git config user.name "github-actions"
+          git config user.email "actions@users.noreply.github.com"
+          git add -A out
+          git commit -m "media $DAY" || echo "nothing new"
+          git push
+      - name: Post to Instagram
+        if: ${{ github.event_name == 'workflow_dispatch' && github.event.inputs.post == 'true' || github.event_name == 'schedule' && vars.AUTOPOST == 'true' }}
+        env:
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+          IG_TOKEN: ${{ secrets.IG_TOKEN }}
+          MEDIA_BASE_URL: https://raw.githubusercontent.com/${{ github.repository }}/main/out/${{ env.DAY }}
+          CAPTION_FILE: caption.txt
+        run: |
+          sleep 20
+          python3 src/publish.py --only "${{ github.event.inputs.only || 'both' }}"
