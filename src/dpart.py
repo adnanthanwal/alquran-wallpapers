@@ -8,6 +8,7 @@ from PIL import Image, ImageDraw, ImageFont, ImageFilter
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 F_MEHR = os.path.join(ROOT, "fonts", "style_ur_mehr.ttf")
 F_ROMAN = os.path.join(ROOT, "fonts", "style_en_montserrat_medium.ttf")
+F_NASKH = os.path.join(ROOT, "fonts", "ar_noto_naskh.ttf")
 F_SMALL = os.path.join(ROOT, "fonts", "style_en_montserrat_medium.ttf")
 APP_NAME = "Al-Quran (Kanzul-Iman)"
 
@@ -257,10 +258,10 @@ def render_promo(kind, style, heading="Quran Kanzul-Iman"):
     return img
 
 
-def render_feature(kind, style, title, bullets, tag=""):
+def render_feature(kind, style, title, bullets, tag="", step=0.075, top=None):
     """Feature card for promotion posts (same design, English text from the Play Store listing)."""
     img, d, L, w, h = base_canvas(kind, style)
-    cy = h * (0.30 if kind != DP else 0.22)
+    cy = h * (0.30 if kind != DP else 0.22) if top is None else h * (top if kind == DP else top + 0.08)
     if tag:
         d.text((w / 2, cy - w * 0.09), tag, font=font(F_ROMAN, w * 0.028), fill=L.sub, anchor="ms")
     ft = font(F_ROMAN, w * 0.066)
@@ -277,7 +278,66 @@ def render_feature(kind, style, title, bullets, tag=""):
         else:
             f2 = fl
         d.text((w / 2, y), t, font=f2, fill=L.text, anchor="ms")
-        y += w * 0.075
+        y += w * step
+    footer(d, L, w, h, kind, "")
+    return img
+
+
+def wrap(d, text, f, maxw, rtl=False, lang="en"):
+    words, lines, cur = text.split(), [], ""
+    for wd in words:
+        t = (cur + " " + wd).strip()
+        kw = dict(direction="rtl", language=lang) if rtl else {}
+        if d.textlength(t, font=f, **kw) > maxw and cur:
+            lines.append(cur)
+            cur = wd
+        else:
+            cur = t
+    if cur:
+        lines.append(cur)
+    return lines
+
+
+def _fit(d, text, path, size, maxw, rtl, lang):
+    f = font(path, size, rtl)
+    kw = dict(direction="rtl", language=lang) if rtl else {}
+    tw_ = d.textlength(text, font=f, **kw)
+    if tw_ > maxw:
+        f = font(path, size * maxw / tw_, rtl)
+    return f
+
+
+def _centre_rtl(d, cx, y, text, f, fill, lang):
+    bb = ink(d, text, f, True)
+    d.text((cx - (bb[0] + bb[2]) / 2, y), text, font=f, fill=fill, anchor="ls", direction="rtl", language=lang)
+
+
+def render_learn(kind, style, tag, big, big_font, big_lang, roman, en, ur, small=""):
+    """'Arabic word of the day' / 'Baby name of the day' card."""
+    img, d, L, w, h = base_canvas(kind, style)
+    cy = h * (0.14 if kind == DP else 0.22)
+    d.text((w / 2, cy), tag, font=font(F_ROMAN, w * 0.03), fill=L.sub, anchor="ms")
+    fb = _fit(d, big, big_font, w * 0.15, w * 0.70, True, big_lang)
+    y = cy + w * 0.20
+    _centre_rtl(d, w / 2, y, big, fb, L.text, big_lang)
+    y += w * 0.135
+    fr = _fit(d, roman, F_ROMAN, w * 0.06, w * 0.8, False, "en")
+    d.text((w / 2, y), roman, font=fr, fill=L.accent, anchor="ms", stroke_width=1, stroke_fill=L.accent)
+    y += w * 0.04
+    d.rectangle([w / 2 - w * 0.07, y, w / 2 + w * 0.07, y + w * 0.004], fill=L.accent)
+    y += w * 0.07
+    en = en.replace("\ufdfa", "(SAW)")
+    fe = font(F_ROMAN, w * 0.034)
+    for ln in wrap(d, en, fe, w * 0.76)[:2]:
+        d.text((w / 2, y), ln, font=fe, fill=L.text, anchor="ms")
+        y += w * 0.05
+    y += w * 0.03
+    fu = font(F_MEHR, w * 0.046, True)
+    for ln in wrap(d, ur, fu, w * 0.74, True, "ur")[:2]:
+        _centre_rtl(d, w / 2, y, ln, fu, L.text, "ur")
+        y += w * 0.085
+    if small:
+        d.text((w / 2, y + w * 0.01), small, font=font(F_ROMAN, w * 0.026), fill=L.sub, anchor="ms")
     footer(d, L, w, h, kind, "")
     return img
 
