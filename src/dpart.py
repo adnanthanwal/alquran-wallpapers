@@ -236,12 +236,13 @@ def ig_glyph(d, cx, cy, size, col):
 PLAY_NAME = "Al-Quran (Kanzul-iman)"  # title as shown on the Play Store
 
 
-def play_glyph(d, cx, cy, size, col):
-    """Plain play-triangle symbol (outline, rounded) before the Play Store name."""
-    r = size / 2
-    lw = max(2, round(size * 0.11))
-    pts = [(cx - r * 0.62, cy - r * 0.86), (cx - r * 0.62, cy + r * 0.86), (cx + r * 0.9, cy)]
-    d.line(pts + [pts[0]], fill=col, width=lw, joint="curve")
+PLAYLOGO = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "data", "play_logo.png")
+
+
+def play_logo_img(px):
+    im = Image.open(PLAYLOGO).convert("RGBA")
+    r = px / im.height
+    return im.resize((max(1, round(im.width * r)), px), Image.LANCZOS)
 
 
 def brand_rows(d, img, L, w, h):
@@ -262,8 +263,9 @@ def brand_rows(d, img, L, w, h):
     ig_glyph(d, tx - gap - gs / 2, cy, gs, L.foot)
     # right block, starts after the logo
     rx = w / 2 + lg / 2 + wide
-    play_glyph(d, rx + gs / 2, cy, gs, L.foot)
-    d.text((rx + gs + gap, cy), PLAY_NAME, font=fi, fill=L.foot, anchor="lm", stroke_width=1, stroke_fill=L.foot)
+    pl = play_logo_img(int(gs * 1.15))
+    img.paste(pl, (int(rx), int(cy - pl.height / 2)), pl)
+    d.text((rx + pl.width + gap, cy), PLAY_NAME, font=fi, fill=L.foot, anchor="lm", stroke_width=1, stroke_fill=L.foot)
     return cy
 
 
