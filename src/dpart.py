@@ -211,11 +211,70 @@ def base_canvas(kind, style):
     return img, d, L, w, h
 
 
-def footer(d, L, w, h, kind, by):
-    app_y = h - w * (0.115 if kind == WALLPAPER else 0.085)
-    l2y = app_y - w * 0.032
-    l1y = l2y - w * 0.022
-    dy = l1y - w * 0.030
+IG_NAME = "@alquran_kanzuliman"
+LOGO = os.path.join(ROOT, "data", "app_logo.png")
+_logo_cache = {}
+
+
+def logo_img(px):
+    if px not in _logo_cache:
+        _logo_cache[px] = Image.open(LOGO).convert("RGBA").resize((px, px), Image.LANCZOS)
+    return _logo_cache[px]
+
+
+def ig_glyph(d, cx, cy, size, col):
+    """Plain outline camera glyph (rounded square, lens, dot) used before the Instagram name."""
+    r = size / 2
+    lw = max(2, round(size * 0.1))
+    d.rounded_rectangle([cx - r, cy - r, cx + r, cy + r], radius=size * 0.28, outline=col, width=lw)
+    q = size * 0.24
+    d.ellipse([cx - q, cy - q, cx + q, cy + q], outline=col, width=lw)
+    dr = size * 0.065
+    d.ellipse([cx + r * 0.52 - dr, cy - r * 0.52 - dr, cx + r * 0.52 + dr, cy - r * 0.52 + dr], fill=col)
+
+
+PLAY_NAME = "Al-Quran (Kanzul-iman)"  # title as shown on the Play Store
+
+
+def play_glyph(d, cx, cy, size, col):
+    """Plain play-triangle symbol (outline, rounded) before the Play Store name."""
+    r = size / 2
+    lw = max(2, round(size * 0.11))
+    pts = [(cx - r * 0.62, cy - r * 0.86), (cx - r * 0.62, cy + r * 0.86), (cx + r * 0.9, cy)]
+    d.line(pts + [pts[0]], fill=col, width=lw, joint="curve")
+
+
+def brand_rows(d, img, L, w, h):
+    """One line at the bottom: LEFT [Instagram] @alquran_kanzuliman | CENTRE app logo | RIGHT [Play] app name as on Play Store."""
+    cy = h - w * 0.092
+    lg = int(w * 0.046)
+    gap = w * 0.011
+    wide = w * 0.034  # space between a side block and the centre logo
+    fi = font(F_ROMAN, w * 0.0178)
+    iw = d.textlength(IG_NAME, font=fi)
+    pw = d.textlength(PLAY_NAME, font=fi)
+    gs = w * 0.026
+    img.paste(logo_img(lg), (int(w / 2 - lg / 2), int(cy - lg / 2)), logo_img(lg))
+    # left block, ends before the logo
+    lx_end = w / 2 - lg / 2 - wide
+    tx = lx_end - iw
+    d.text((tx, cy), IG_NAME, font=fi, fill=L.foot, anchor="lm", stroke_width=1, stroke_fill=L.foot)
+    ig_glyph(d, tx - gap - gs / 2, cy, gs, L.foot)
+    # right block, starts after the logo
+    rx = w / 2 + lg / 2 + wide
+    play_glyph(d, rx + gs / 2, cy, gs, L.foot)
+    d.text((rx + gs + gap, cy), PLAY_NAME, font=fi, fill=L.foot, anchor="lm", stroke_width=1, stroke_fill=L.foot)
+    return cy
+
+
+def footer(d, L, w, h, kind, by, img):
+    row = h - w * 0.092
+    if by.strip():
+        l2y = row - w * 0.040
+        l1y = l2y - w * 0.022
+        dy = l1y - w * 0.030
+    else:
+        dy = row - w * 0.052
     d.rectangle([w / 2 - w * 0.07, dy, w / 2 + w * 0.07, dy + w * 0.004], fill=L.accent)
     if by.strip():
         cut = by.find(" (")
@@ -229,11 +288,7 @@ def footer(d, L, w, h, kind, by):
             d.text((w / 2, l2y), b, font=fs, fill=L.sub, anchor="ms")
         else:
             d.text((w / 2, l2y), a, font=fs, fill=L.sub, anchor="ms")
-    ff = font(F_ROMAN, w * 0.017)
-    nw = d.textlength(APP_NAME, font=ff)
-    if nw > w * 0.7:
-        ff = font(F_ROMAN, w * 0.017 * w * 0.7 / nw)
-    d.text((w / 2, app_y), APP_NAME, font=ff, fill=L.foot, anchor="ms", stroke_width=1, stroke_fill=L.foot)
+    brand_rows(d, img, L, w, h)
 
 
 def render_promo(kind, style, heading="Quran Kanzul-Iman"):
@@ -254,7 +309,7 @@ def render_promo(kind, style, heading="Quran Kanzul-Iman"):
     d.rounded_rectangle([bx, by, bx + bw, by + bh], radius=bh / 2, outline=L.accent, width=4)
     d.text((w / 2, by + bh / 2), "Download on Google Play", font=font(F_ROMAN, w * 0.034), fill=L.text, anchor="mm")
     d.text((w / 2, by + bh + w * 0.06), "Search:  Al-Quran (Kanzul-Iman)", font=font(F_ROMAN, w * 0.027), fill=L.sub, anchor="ms")
-    footer(d, L, w, h, kind, "")
+    footer(d, L, w, h, kind, "", img)
     return img
 
 
@@ -279,7 +334,7 @@ def render_feature(kind, style, title, bullets, tag="", step=0.075, top=None):
             f2 = fl
         d.text((w / 2, y), t, font=f2, fill=L.text, anchor="ms")
         y += w * step
-    footer(d, L, w, h, kind, "")
+    footer(d, L, w, h, kind, "", img)
     return img
 
 
@@ -315,7 +370,7 @@ def _centre_rtl(d, cx, y, text, f, fill, lang):
 def render_learn(kind, style, tag, big, big_font, big_lang, roman, en, ur, small="", badge="", big_size=0.15):
     """'Arabic word of the day' / 'Baby name of the day' card."""
     img, d, L, w, h = base_canvas(kind, style)
-    cy = h * (0.14 if kind == DP else 0.27)
+    cy = h * (0.125 if kind == DP else 0.27)
     d.text((w / 2, cy), tag, font=font(F_ROMAN, w * 0.03), fill=L.sub, anchor="ms")
     fb = _fit(d, big, big_font, w * big_size, w * 0.60, True, big_lang)
     y = cy + w * 0.20
@@ -342,10 +397,10 @@ def render_learn(kind, style, tag, big, big_font, big_lang, roman, en, ur, small
         fb_ = font(F_ROMAN, w * 0.029)
         bw_ = d.textlength(badge, font=fb_) + w * 0.07
         bh_ = w * 0.062
-        cyb = h - w * 0.228
+        cyb = h - w * 0.218
         d.rounded_rectangle([w / 2 - bw_ / 2, cyb - bh_ / 2, w / 2 + bw_ / 2, cyb + bh_ / 2], radius=bh_ / 2, outline=L.accent, width=3)
         d.text((w / 2, cyb), badge, font=fb_, fill=L.accent, anchor="mm", stroke_width=1, stroke_fill=L.accent)
-    footer(d, L, w, h, kind, "")
+    footer(d, L, w, h, kind, "", img)
     return img
 
 
@@ -355,7 +410,7 @@ def render_screen(kind, style, shot_path, title, lines):
     shot = Image.open(shot_path).convert("RGB")
     shot = shot.crop((0, 100, shot.width, 2215))
     if kind == DP:
-        sh = int(h * 0.71)
+        sh = int(h * 0.68)
         sw = int(sh * shot.width / shot.height)
         x, y = int(w * 0.11), int(h * 0.09)
     else:
@@ -391,7 +446,7 @@ def render_screen(kind, style, shot_path, title, lines):
         for t in lines:
             d.text((w / 2, yy), t, font=fl, fill=L.text, anchor="ms")
             yy += w * 0.055
-    footer(d, L, w, h, kind, "")
+    footer(d, L, w, h, kind, "", img)
     return img
 
 
@@ -447,5 +502,5 @@ def render(lines, by, kind, style, roman=False):
         base = top + i * lh + lh - f.getmetrics()[1]
         bb = ink(d, t, f, rtl)
         d.text((w / 2 - (bb[0] + bb[2]) / 2, base), t, font=f, fill=L.text, anchor="ls", **kw)
-    footer(d, L, w, h, kind, by)
+    footer(d, L, w, h, kind, by, img)
     return img

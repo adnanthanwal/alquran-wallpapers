@@ -20,6 +20,7 @@ OTHER_STYLES = [i for i in range(15) if i != MAIN_STYLE]
 START_DAY = datetime.date(2026, 12, 20)
 BY = "Ala Hazrat Imam Ahmad Raza Khan (Hadaiq-e-Bakhshish)"
 MAX_ROMAN = 3
+DUROOD_VOLUME = 0.22  # reel background: your own Durood recording, low
 
 
 def load_pool():
@@ -60,8 +61,7 @@ def colour_sheet(lines, size):
         x, y = x0 + (i % cols) * (tw + gap), y0 + (i // cols) * (tw + gap)
         base.paste(t, (x, y))
         d.rectangle([x - 2, y - 2, x + tw + 1, y + tw + 1], outline=L.accent, width=3)
-    fn = dpart.font(dpart.F_ROMAN, w * 0.017)
-    d.text((w / 2, h - w * 0.085), dpart.APP_NAME, font=fn, fill=L.foot, anchor="ms", stroke_width=1, stroke_fill=L.foot)
+    dpart.brand_rows(d, base, L, w, h)
     return base
 
 
@@ -99,7 +99,7 @@ def make(out_dir, offset=0, slot=0):
             elif kd == "word":
                 img = dpart.render_learn(size, style, "ARABIC WORD OF THE DAY", data["ar"], dpart.F_NASKH, "ar", data["roman"], data["en"], data["ur"], badge="2800+ Arabic words in the dictionary", big_size=0.10)
             elif kd == "name":
-                img = dpart.render_learn(size, style, "ISLAMIC BABY NAME OF THE DAY" + (f"  -  {gender.upper()}" if gender else ""), data["u"], dpart.F_MEHR, "ur", data["r"], data["en"], data["ur"], badge="3600+ Islamic names in the app")
+                img = dpart.render_learn(size, style, "ISLAMIC BABY NAME OF THE DAY" + (f"  -  {gender.upper()}" if gender else ""), data["u"], dpart.F_MEHR, "ur", data["r"], data["en"], data["ur"], badge="3600+ Islamic names in the app", big_size=0.12)
             elif kd == "tools":
                 img = dpart.render_feature(size, style, "Everything in one app", TOOLS, tag="Free  -  No ads", step=0.07, top=0.19)
             else:
@@ -111,19 +111,23 @@ def make(out_dir, offset=0, slot=0):
                 p = os.path.join(out_dir, f"_r{i}.png")
                 img.save(p)
             bucket.append(p)
-    make_reel(reel, os.path.join(out_dir, "reel.mp4"))
+    dn = k % 32 + 1
+    make_reel(reel, os.path.join(out_dir, "reel.mp4"), os.path.join(ROOT, "audio", f"durood_{dn:02d}.m4a"))
     for p in reel:
         os.remove(p)
-    json.dump({"slides": len(spec), "day": day, "slot": slot, "word": wd["roman"], "name": nm["r"]}, open(os.path.join(out_dir, "manifest.json"), "w"))
+    json.dump({"slides": len(spec), "day": day, "slot": slot, "word": wd["roman"], "name": nm["r"], "durood": dn}, open(os.path.join(out_dir, "manifest.json"), "w"))
     print("day", day, "slot", slot, "slides", len(spec), "word", wd["roman"], "name", nm["r"])
 
 
-def make_reel(pngs, out):
+def make_reel(pngs, out, audio=None):
     per, fade = 3.4, 0.5
     cmd = ["ffmpeg", "-y", "-loglevel", "error"]
     for p in pngs:
         cmd += ["-loop", "1", "-t", str(per + fade), "-framerate", "30", "-i", p]
-    cmd += ["-f", "lavfi", "-t", "90", "-i", "anullsrc=r=44100:cl=stereo"]
+    if audio:
+        cmd += ["-stream_loop", "-1", "-i", audio]
+    else:
+        cmd += ["-f", "lavfi", "-t", "90", "-i", "anullsrc=r=44100:cl=stereo"]
     f, last = [], "[0:v]"
     for i in range(1, len(pngs)):
         nxt = f"[v{i}]"
@@ -131,7 +135,9 @@ def make_reel(pngs, out):
         last = nxt
     total = per * len(pngs) + fade
     f.append(f"{last}format=yuv420p,trim=duration={total:.2f}[vout]")
-    cmd += ["-filter_complex", ";".join(f), "-map", "[vout]", "-map", f"{len(pngs)}:a", "-shortest",
+    if audio:  # own Durood recording, very low volume, soft in and out
+        f.append(f"[{len(pngs)}:a]atrim=duration={total:.2f},volume={DUROOD_VOLUME},afade=t=in:d=1.5,afade=t=out:st={total - 2.5:.2f}:d=2.5,aformat=sample_rates=44100:channel_layouts=stereo[aout]")
+    cmd += ["-filter_complex", ";".join(f), "-map", "[vout]", "-map", "[aout]" if audio else f"{len(pngs)}:a", "-shortest",
             "-c:v", "libx264", "-preset", "veryfast", "-crf", "20", "-pix_fmt", "yuv420p", "-r", "30",
             "-c:a", "aac", "-b:a", "96k", "-movflags", "+faststart", out + ".tmp.mp4"]
     subprocess.run(cmd, check=True)
