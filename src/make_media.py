@@ -20,7 +20,7 @@ OTHER_STYLES = [i for i in range(15) if i != MAIN_STYLE]
 START_DAY = datetime.date(2026, 12, 20)
 BY = "Ala Hazrat Imam Ahmad Raza Khan (Hadaiq-e-Bakhshish)"
 MAX_ROMAN = 3
-DUROOD_VOLUME = 0.22  # reel background: your own Durood recording, low
+DUROOD_VOLUME = 0.12  # reel background: your own dome-tap naat (same voice as tapping the Home dome), very low
 
 
 def load_pool():
@@ -111,11 +111,10 @@ def make(out_dir, offset=0, slot=0):
                 p = os.path.join(out_dir, f"_r{i}.png")
                 img.save(p)
             bucket.append(p)
-    dn = k % 32 + 1
-    make_reel(reel, os.path.join(out_dir, "reel.mp4"), os.path.join(ROOT, "audio", f"durood_{dn:02d}.m4a"))
+    make_reel(reel, os.path.join(out_dir, "reel.mp4"), os.path.join(ROOT, "audio", "naat_dome.m4a"))
     for p in reel:
         os.remove(p)
-    json.dump({"slides": len(spec), "day": day, "slot": slot, "word": wd["roman"], "name": nm["r"], "durood": dn}, open(os.path.join(out_dir, "manifest.json"), "w"))
+    json.dump({"slides": len(spec), "day": day, "slot": slot, "word": wd["roman"], "name": nm["r"]}, open(os.path.join(out_dir, "manifest.json"), "w"))
     print("day", day, "slot", slot, "slides", len(spec), "word", wd["roman"], "name", nm["r"])
 
 
