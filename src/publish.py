@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Posts the day's carousel (slide1..6.jpg) and the reel (reel.mp4) to Instagram.
+"""Posts the day's carousel (slide1..N.jpg), the reel (reel.mp4, Reels tab only) and a Story (same video) to Instagram.
 Env: IG_USER_ID, IG_TOKEN (GitHub Secrets), IG_API_BASE (default https://graph.facebook.com/v23.0),
      MEDIA_BASE_URL (public URL of the day's folder), CAPTION_FILE.
-Usage: publish.py [--only carousel|reel]
+Usage: publish.py [--only carousel|reel|story]  (default: all three)
 Never prints the token."""
 import os, sys, time, json, urllib.request, urllib.parse, urllib.error
 
@@ -61,15 +61,31 @@ def carousel():
 
 
 def reel():
-    r = call("POST", f"{UID}/media", media_type="REELS", video_url=f"{MEDIA}/reel.mp4", caption=CAPTION, share_to_feed="true")
+    r = call("POST", f"{UID}/media", media_type="REELS", video_url=f"{MEDIA}/reel.mp4", caption=CAPTION, share_to_feed="false")  # Reels tab only, not on the profile grid
     wait(r["id"])
     p = call("POST", f"{UID}/media_publish", creation_id=r["id"])
     print("reel published", p.get("id"))
 
 
+def story():
+    """The reel video as a Story (9:16, silent, 24 s)."""
+    r = call("POST", f"{UID}/media", media_type="STORIES", video_url=f"{MEDIA}/reel.mp4")
+    wait(r["id"])
+    p = call("POST", f"{UID}/media_publish", creation_id=r["id"])
+    print("story published", p.get("id"))
+
+
 if __name__ == "__main__":
     only = sys.argv[sys.argv.index("--only") + 1] if "--only" in sys.argv else "both"
-    if only in ("both", "carousel"):
-        carousel()
-    if only in ("both", "reel"):
-        reel()
+    steps = [("carousel", carousel), ("reel", reel), ("story", story)]
+    failed = []
+    for name, fn in steps:
+        if only not in ("both", name):
+            continue
+        try:
+            fn()
+        except SystemExit as e:  # one step failing must not stop the others
+            print(name, "FAILED")
+            failed.append(name)
+    if failed:
+        raise SystemExit("failed: " + ", ".join(failed))

@@ -312,12 +312,12 @@ def _centre_rtl(d, cx, y, text, f, fill, lang):
     d.text((cx - (bb[0] + bb[2]) / 2, y), text, font=f, fill=fill, anchor="ls", direction="rtl", language=lang)
 
 
-def render_learn(kind, style, tag, big, big_font, big_lang, roman, en, ur, small="", badge=""):
+def render_learn(kind, style, tag, big, big_font, big_lang, roman, en, ur, small="", badge="", big_size=0.15):
     """'Arabic word of the day' / 'Baby name of the day' card."""
     img, d, L, w, h = base_canvas(kind, style)
     cy = h * (0.14 if kind == DP else 0.27)
     d.text((w / 2, cy), tag, font=font(F_ROMAN, w * 0.03), fill=L.sub, anchor="ms")
-    fb = _fit(d, big, big_font, w * 0.15, w * 0.70, True, big_lang)
+    fb = _fit(d, big, big_font, w * big_size, w * 0.60, True, big_lang)
     y = cy + w * 0.20
     _centre_rtl(d, w / 2, y, big, fb, L.text, big_lang)
     y += w * 0.125

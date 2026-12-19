@@ -59,6 +59,7 @@ def colour_sheet(lines, size):
         t = t.resize((tw, tw), Image.LANCZOS)
         x, y = x0 + (i % cols) * (tw + gap), y0 + (i // cols) * (tw + gap)
         base.paste(t, (x, y))
+        d.rectangle([x - 2, y - 2, x + tw + 1, y + tw + 1], outline=L.accent, width=3)
     fn = dpart.font(dpart.F_ROMAN, w * 0.017)
     d.text((w / 2, h - w * 0.085), dpart.APP_NAME, font=fn, fill=L.foot, anchor="ms", stroke_width=1, stroke_fill=L.foot)
     return base
@@ -96,7 +97,7 @@ def make(out_dir, offset=0, slot=0):
                 img = dpart.render_screen(size, style, os.path.join(ROOT, "data", "home.jpg"), "Home screen",
                                           ["Prayer times, Sehri and Iftar", "Quran, Namaz and Tools", "Search Quran and Hadees", "Quick Surah buttons", "Free  -  No ads"])
             elif kd == "word":
-                img = dpart.render_learn(size, style, "ARABIC WORD OF THE DAY", data["ar"], dpart.F_NASKH, "ar", data["roman"], data["en"], data["ur"], badge="2800+ Arabic words in the dictionary")
+                img = dpart.render_learn(size, style, "ARABIC WORD OF THE DAY", data["ar"], dpart.F_NASKH, "ar", data["roman"], data["en"], data["ur"], badge="2800+ Arabic words in the dictionary", big_size=0.10)
             elif kd == "name":
                 img = dpart.render_learn(size, style, "ISLAMIC BABY NAME OF THE DAY" + (f"  -  {gender.upper()}" if gender else ""), data["u"], dpart.F_MEHR, "ur", data["r"], data["en"], data["ur"], badge="3600+ Islamic names in the app")
             elif kd == "tools":

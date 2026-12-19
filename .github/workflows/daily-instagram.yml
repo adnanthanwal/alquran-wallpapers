@@ -11,9 +11,9 @@ on:
         type: boolean
         default: false
       only:
-        description: 'What to post: both / carousel / reel'
+        description: 'What to post: both (carousel + reel + story) / carousel / reel / story'
         type: choice
-        options: [both, carousel, reel]
+        options: [both, carousel, reel, story]
         default: both
       slot:
         description: 'Which post: am (5 AM couplet) or pm (10 PM couplet)'
