@@ -2,9 +2,9 @@
 """Daily media maker for the Al-Quran (Kanzul-Iman) Instagram account, using the app's own picture design (src/dpart.py).
 
 Main colour is ALWAYS the same (MAIN_STYLE = 3 = Maroon) so the Instagram grid looks unified.
-Each post = ONE couplet (carousel 1080x1080, 6 pictures):
+Each post = ONE couplet (carousel 1080x1080, 7 pictures):
   1) Maroon couplet (cover: the whole Instagram grid stays Maroon)  2) same couplet in all 15 app colours
-  3) app card (Maroon)  4) Arabic word of the day  5) baby name of the day  6) app tools
+  3) app card (Maroon)  4) real Home screen of the app  5) Arabic word of the day  6) Islamic baby name of the day  7) app tools
 Two posts a day: slot 0 = 5 AM, slot 1 = 10 PM India time.
 Reel (1080x1920, silent slideshow of the same pictures in the app's Status size).
 Usage: make_media.py OUT_DIR [--offset N] [--slot 0|1]
@@ -65,7 +65,7 @@ def colour_sheet(lines, size):
 
 
 TOOLS = ["Quran with Kanzul-Iman translation", "Hifz planner and Tajweed guide", "Namaz times, Qibla, Wudu guide",
-         "Duas, Durood Sharif, Hadees", "Baby names and Arabic words", "Wallpapers and Naat", "Zakat, Hijri calendar, Games"]
+         "Duas, Durood Sharif, Hadees", "Islamic baby names and Arabic words", "Wallpapers and Naat", "Zakat, Hijri calendar, Games"]
 
 
 def jload(n):
@@ -84,7 +84,7 @@ def make(out_dir, offset=0, slot=0):
     c = [OTHER_STYLES[(k * 3 + j) % len(OTHER_STYLES)] for j in range(3)]
     gender = {"B": "Boy", "G": "Girl"}.get(nm.get("g"), "")
     spec = [("u", couplet, MAIN_STYLE), ("sheet", couplet, MAIN_STYLE), ("promo", None, MAIN_STYLE),
-            ("word", wd, c[0]), ("name", nm, c[1]), ("tools", None, c[2])]
+            ("screen", None, MAIN_STYLE), ("word", wd, c[0]), ("name", nm, c[1]), ("tools", None, c[2])]
     feed, reel = [], []
     for i, (kd, data, style) in enumerate(spec, 1):
         for size, bucket in ((dpart.DP, feed), (dpart.STATUS, reel)):
@@ -92,10 +92,13 @@ def make(out_dir, offset=0, slot=0):
                 img = dpart.render_promo(size, style)
             elif kd == "sheet":
                 img = colour_sheet(data, size)
+            elif kd == "screen":
+                img = dpart.render_screen(size, style, os.path.join(ROOT, "data", "home.jpg"), "Home screen",
+                                          ["Prayer times, Sehri and Iftar", "Quran, Namaz and Tools", "Search Quran and Hadees", "Quick Surah buttons", "Free  -  No ads"])
             elif kd == "word":
-                img = dpart.render_learn(size, style, "ARABIC WORD OF THE DAY", data["ar"], dpart.F_NASKH, "ar", data["roman"], data["en"], data["ur"])
+                img = dpart.render_learn(size, style, "ARABIC WORD OF THE DAY", data["ar"], dpart.F_NASKH, "ar", data["roman"], data["en"], data["ur"], badge="2800+ Arabic words in the dictionary")
             elif kd == "name":
-                img = dpart.render_learn(size, style, "BABY NAME OF THE DAY" + (f"  -  {gender.upper()}" if gender else ""), data["u"], dpart.F_MEHR, "ur", data["r"], data["en"], data["ur"])
+                img = dpart.render_learn(size, style, "ISLAMIC BABY NAME OF THE DAY" + (f"  -  {gender.upper()}" if gender else ""), data["u"], dpart.F_MEHR, "ur", data["r"], data["en"], data["ur"], badge="3600+ Islamic names in the app")
             elif kd == "tools":
                 img = dpart.render_feature(size, style, "Everything in one app", TOOLS, tag="Free  -  No ads", step=0.07, top=0.19)
             else:

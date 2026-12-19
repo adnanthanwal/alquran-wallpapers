@@ -247,7 +247,7 @@ def render_promo(kind, style, heading="Quran Kanzul-Iman"):
     ft = font(F_ROMAN, w * 0.058)
     d.text((w / 2, cy + w * 0.16), heading, font=ft, fill=L.accent, anchor="ms", stroke_width=1, stroke_fill=L.accent)
     fl = font(F_ROMAN, w * 0.032)
-    for i, t in enumerate(["Quran with Kanzul-Iman translation", "Namaz guide  -  Hifz  -  Baby names", "Wallpapers  -  Naat  -  Arabic words"]):
+    for i, t in enumerate(["Quran with Kanzul-Iman translation", "Namaz guide  -  Hifz  -  Islamic baby names", "Wallpapers  -  Naat  -  Arabic words"]):
         d.text((w / 2, cy + w * 0.26 + i * w * 0.055), t, font=fl, fill=L.text, anchor="ms")
     bw, bh = w * 0.62, w * 0.10
     bx, by = (w - bw) / 2, cy + w * 0.43
@@ -312,20 +312,20 @@ def _centre_rtl(d, cx, y, text, f, fill, lang):
     d.text((cx - (bb[0] + bb[2]) / 2, y), text, font=f, fill=fill, anchor="ls", direction="rtl", language=lang)
 
 
-def render_learn(kind, style, tag, big, big_font, big_lang, roman, en, ur, small=""):
+def render_learn(kind, style, tag, big, big_font, big_lang, roman, en, ur, small="", badge=""):
     """'Arabic word of the day' / 'Baby name of the day' card."""
     img, d, L, w, h = base_canvas(kind, style)
-    cy = h * (0.14 if kind == DP else 0.22)
+    cy = h * (0.14 if kind == DP else 0.27)
     d.text((w / 2, cy), tag, font=font(F_ROMAN, w * 0.03), fill=L.sub, anchor="ms")
     fb = _fit(d, big, big_font, w * 0.15, w * 0.70, True, big_lang)
     y = cy + w * 0.20
     _centre_rtl(d, w / 2, y, big, fb, L.text, big_lang)
-    y += w * 0.135
+    y += w * 0.125
     fr = _fit(d, roman, F_ROMAN, w * 0.06, w * 0.8, False, "en")
     d.text((w / 2, y), roman, font=fr, fill=L.accent, anchor="ms", stroke_width=1, stroke_fill=L.accent)
     y += w * 0.04
     d.rectangle([w / 2 - w * 0.07, y, w / 2 + w * 0.07, y + w * 0.004], fill=L.accent)
-    y += w * 0.07
+    y += w * 0.06
     en = en.replace("\ufdfa", "(SAW)")
     fe = font(F_ROMAN, w * 0.034)
     for ln in wrap(d, en, fe, w * 0.76)[:2]:
@@ -338,6 +338,59 @@ def render_learn(kind, style, tag, big, big_font, big_lang, roman, en, ur, small
         y += w * 0.085
     if small:
         d.text((w / 2, y + w * 0.01), small, font=font(F_ROMAN, w * 0.026), fill=L.sub, anchor="ms")
+    if badge:
+        fb_ = font(F_ROMAN, w * 0.029)
+        bw_ = d.textlength(badge, font=fb_) + w * 0.07
+        bh_ = w * 0.062
+        cyb = h - w * 0.228
+        d.rounded_rectangle([w / 2 - bw_ / 2, cyb - bh_ / 2, w / 2 + bw_ / 2, cyb + bh_ / 2], radius=bh_ / 2, outline=L.accent, width=3)
+        d.text((w / 2, cyb), badge, font=fb_, fill=L.accent, anchor="mm", stroke_width=1, stroke_fill=L.accent)
+    footer(d, L, w, h, kind, "")
+    return img
+
+
+def render_screen(kind, style, shot_path, title, lines):
+    """The real Home screen of the app (cropped: no status bar, no navigation bar) with a few lines next to / under it."""
+    img, d, L, w, h = base_canvas(kind, style)
+    shot = Image.open(shot_path).convert("RGB")
+    shot = shot.crop((0, 100, shot.width, 2215))
+    if kind == DP:
+        sh = int(h * 0.71)
+        sw = int(sh * shot.width / shot.height)
+        x, y = int(w * 0.11), int(h * 0.09)
+    else:
+        sh = int(h * 0.58)
+        sw = int(sh * shot.width / shot.height)
+        x, y = int((w - sw) / 2), int(h * 0.07)
+    shot = shot.resize((sw, sh), Image.LANCZOS)
+    r = int(w * 0.035)
+    m = Image.new("L", (sw, sh), 0)
+    ImageDraw.Draw(m).rounded_rectangle([0, 0, sw - 1, sh - 1], radius=r, fill=255)
+    bw_ = max(4, int(w * 0.006))
+    d.rounded_rectangle([x - bw_, y - bw_, x + sw + bw_, y + sh + bw_], radius=r + bw_, fill=L.accent)
+    img.paste(shot, (x, y), m)
+    d = ImageDraw.Draw(img, "RGBA")
+    ft = font(F_ROMAN, w * 0.046)
+    fl = font(F_ROMAN, w * 0.03)
+    if kind == DP:
+        cx = (x + sw + w * 0.045 + w - w * 0.075) / 2
+        maxw = (w - w * 0.075) - (x + sw + w * 0.045)
+        ty = y + sh * 0.22
+        d.text((cx, ty), title, font=ft, fill=L.accent, anchor="ms", stroke_width=1, stroke_fill=L.accent)
+        d.rectangle([cx - w * 0.05, ty + w * 0.02, cx + w * 0.05, ty + w * 0.024], fill=L.accent)
+        yy = ty + w * 0.09
+        for t in lines:
+            for ln in wrap(d, t, fl, maxw):
+                d.text((cx, yy), ln, font=fl, fill=L.text, anchor="ms")
+                yy += w * 0.045
+            yy += w * 0.025
+    else:
+        ty = y + sh + w * 0.10
+        d.text((w / 2, ty), title, font=ft, fill=L.accent, anchor="ms", stroke_width=1, stroke_fill=L.accent)
+        yy = ty + w * 0.075
+        for t in lines:
+            d.text((w / 2, yy), t, font=fl, fill=L.text, anchor="ms")
+            yy += w * 0.055
     footer(d, L, w, h, kind, "")
     return img
 
