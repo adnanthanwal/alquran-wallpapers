@@ -4,7 +4,7 @@
 Main colour is ALWAYS the same (MAIN_STYLE = 3 = Maroon) so the Instagram grid looks unified.
 Each post = ONE couplet (carousel 1080x1080, 7 pictures):
   1) Maroon couplet (cover: the whole Instagram grid stays Maroon)  2) same couplet in all 15 app colours
-  3) app card (Maroon)  4) real Home screen of the app  5) Arabic word of the day  6) Islamic baby name of the day  7) app tools
+  3) real Home screen of the app  4) app card (Maroon)  5) Arabic word of the day  6) Islamic baby name of the day  7) app tools
 Two posts a day: slot 0 = 5 AM, slot 1 = 10 PM India time.
 Reel (1080x1920, silent slideshow of the same pictures in the app's Status size).
 Usage: make_media.py OUT_DIR [--offset N] [--slot 0|1]
@@ -83,8 +83,8 @@ def make(out_dir, offset=0, slot=0):
     wd, nm = words[k % len(words)], names[k % len(names)]
     c = [OTHER_STYLES[(k * 3 + j) % len(OTHER_STYLES)] for j in range(3)]
     gender = {"B": "Boy", "G": "Girl"}.get(nm.get("g"), "")
-    spec = [("u", couplet, MAIN_STYLE), ("sheet", couplet, MAIN_STYLE), ("promo", None, MAIN_STYLE),
-            ("screen", None, MAIN_STYLE), ("word", wd, c[0]), ("name", nm, c[1]), ("tools", None, c[2])]
+    spec = [("u", couplet, MAIN_STYLE), ("sheet", couplet, MAIN_STYLE), ("screen", None, MAIN_STYLE),
+            ("promo", None, MAIN_STYLE), ("word", wd, c[0]), ("name", nm, c[1]), ("tools", None, c[2])]
     feed, reel = [], []
     for i, (kd, data, style) in enumerate(spec, 1):
         for size, bucket in ((dpart.DP, feed), (dpart.STATUS, reel)):
