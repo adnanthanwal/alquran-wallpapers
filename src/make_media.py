@@ -17,7 +17,9 @@ import dpart
 ROOT = os.path.dirname(HERE)
 MAIN_STYLE = 3  # Maroon (the 4th colour in the app's list)
 OTHER_STYLES = [i for i in range(15) if i != MAIN_STYLE]
-START_DAY = datetime.date(2026, 12, 20)
+START_DAY = datetime.date(2026, 12, 20)  # (old date counter, no longer used)
+# Quran1.4.18: couplets already posted to Instagram (pool indexes) are never used again
+USED = {1466, 1952, 1953}
 BY = "Ala Hazrat Imam Ahmad Raza Khan (Hadaiq-e-Bakhshish)"
 MAX_ROMAN = 3
 DUROOD_VOLUME = 0.12  # reel background: your own dome-tap naat (same voice as tapping the Home dome), very low
@@ -73,23 +75,44 @@ def jload(n):
     return json.load(open(os.path.join(ROOT, "data", n), encoding="utf-8"))
 
 
+def read_n(offset):
+    """Post counter. data/state.json {"n": N} = how many posts were really published. A new post always uses a NEW number, so nothing repeats."""
+    try:
+        n = json.load(open(os.path.join(ROOT, "data", "state.json")))["n"]
+    except Exception:
+        n = 0
+    return n + offset
+
+
+def pick_couplet(pool, n):
+    ok = [i for i in range(len(pool)) if i not in USED]
+    return pool[ok[n % len(ok)]][0]
+
+
 def make(out_dir, offset=0, slot=0):
     """slot 0 = 5 AM post, slot 1 = 10 PM post. Each post = ONE couplet + a word + a baby name + the app tools.
     Pages: 1 Maroon couplet | 2 same couplet in 15 colours | 3 app card | 4 Arabic word of the day | 5 baby name of the day | 6 app tools."""
     os.makedirs(out_dir, exist_ok=True)
     pool, words, names = load_pool(), jload("words.json"), jload("names.json")
-    day = (datetime.date.today() - START_DAY).days + offset
-    k = day * 2 + slot
-    couplet = pool[k % len(pool)][0]
+    k = read_n(offset)  # post number (same for every part of this post; +1 only after a real publish)
+    day = k
+    ayat = jload("ayat.json")[k % len(jload("ayat.json"))]
+    couplet = pick_couplet(pool, k)
     wd, nm = words[k % len(words)], names[k % len(names)]
+    tag = "AYAT OF THE DAY" if slot == 0 else "AYAT FOR TONIGHT"
     c = [OTHER_STYLES[(k * 3 + j) % len(OTHER_STYLES)] for j in range(3)]
     gender = {"B": "Boy", "G": "Girl"}.get(nm.get("g"), "")
-    spec = [("u", couplet, MAIN_STYLE), ("sheet", couplet, MAIN_STYLE), ("screen", None, MAIN_STYLE),
+    spec = [("u", couplet, MAIN_STYLE), ("sheet", couplet, MAIN_STYLE), ("ayat", ayat, c[2]), ("screen", None, MAIN_STYLE),
             ("promo", None, MAIN_STYLE), ("word", wd, c[0]), ("name", nm, c[1]), ("tools", None, c[2])]
+    REEL = {"ayat", "promo", "tools"}  # the reel/story shows the Ayat + app card + tools (the couplet, word and name are only in the carousel)
     feed, reel = [], []
     for i, (kd, data, style) in enumerate(spec, 1):
         for size, bucket in ((dpart.DP, feed), (dpart.STATUS, reel)):
-            if kd == "promo":
+            if size == dpart.STATUS and kd not in REEL:
+                continue
+            if kd == "ayat":
+                img = dpart.render_ayat(size, style, tag, data["ar"], data["sn"], f'{data["s"]}:{data["a"]}', data["ur"])
+            elif kd == "promo":
                 img = dpart.render_promo(size, style)
             elif kd == "sheet":
                 img = colour_sheet(data, size)
@@ -114,8 +137,8 @@ def make(out_dir, offset=0, slot=0):
     make_reel(reel, os.path.join(out_dir, "reel.mp4"), os.path.join(ROOT, "audio", "naat_dome.m4a"))
     for p in reel:
         os.remove(p)
-    json.dump({"slides": len(spec), "day": day, "slot": slot, "word": wd["roman"], "name": nm["r"]}, open(os.path.join(out_dir, "manifest.json"), "w"))
-    print("day", day, "slot", slot, "slides", len(spec), "word", wd["roman"], "name", nm["r"])
+    json.dump({"slides": len(spec), "n": k, "day": day, "slot": slot, "word": wd["roman"], "name": nm["r"], "ayat": f'{ayat["s"]}:{ayat["a"]}'}, open(os.path.join(out_dir, "manifest.json"), "w"))
+    print("post n", k, "slot", slot, "slides", len(spec), "ayat", ayat["s"], ayat["a"], "word", wd["roman"], "name", nm["r"])
 
 
 def make_reel(pngs, out, audio=None):

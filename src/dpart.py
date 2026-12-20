@@ -406,6 +406,41 @@ def render_learn(kind, style, tag, big, big_font, big_lang, roman, en, ur, small
     return img
 
 
+def render_ayat(kind, style, tag, ar, surah, num, ur):
+    """Quran1.4.18: 'Ayat of the day' = Arabic ayat + Urdu translation (Kanzul-Iman), sizes shrink until everything fits."""
+    img, d, L, w, h = base_canvas(kind, style)
+    top = h * (0.10 if kind == DP else 0.16)
+    bottom = h - w * 0.27
+    d.text((w / 2, top), tag, font=font(F_ROMAN, w * 0.03), fill=L.sub, anchor="ms")
+    y0 = top + w * 0.03
+    sa, su = 0.075, 0.05
+    while True:
+        fa, fu = font(F_NASKH, w * sa), font(F_MEHR, w * su, True)
+        la = wrap(d, ar, fa, w * 0.84, True, "ar")
+        lu = wrap(d, ur, fu, w * 0.80, True, "ur")
+        ha, hu = len(la) * w * sa * 1.75, len(lu) * w * su * 1.9
+        if y0 + ha + hu + w * 0.14 <= bottom or (sa <= 0.03 and su <= 0.026):
+            break
+        if sa > 0.03: sa -= 0.003
+        if su > 0.026: su -= 0.002
+    y = y0 + w * sa * 1.3
+    for ln in la:
+        _centre_rtl(d, w / 2, y, ln, fa, L.text, "ar")
+        y += w * sa * 1.75
+    y += w * 0.01
+    ref = f"Surah {surah}  -  {num}"
+    d.text((w / 2, y), ref, font=font(F_ROMAN, w * 0.034), fill=L.accent, anchor="ms", stroke_width=1, stroke_fill=L.accent)
+    y += w * 0.03
+    d.rectangle([w / 2 - w * 0.07, y, w / 2 + w * 0.07, y + w * 0.004], fill=L.accent)
+    y += w * 0.07
+    for ln in lu:
+        _centre_rtl(d, w / 2, y, ln, fu, L.text, "ur")
+        y += w * su * 1.9
+    d.text((w / 2, y - w * 0.02), "Urdu translation: Kanzul-Iman", font=font(F_ROMAN, w * 0.024), fill=L.sub, anchor="ms")
+    footer(d, L, w, h, kind, "", img)
+    return img
+
+
 def render_screen(kind, style, shot_path, title, lines):
     """The real Home screen of the app (cropped: no status bar, no navigation bar) with a few lines next to / under it."""
     img, d, L, w, h = base_canvas(kind, style)
