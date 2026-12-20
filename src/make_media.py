@@ -102,8 +102,9 @@ def make(out_dir, offset=0, slot=0):
     tag = "AYAT OF THE DAY" if slot == 0 else "AYAT FOR TONIGHT"
     c = [OTHER_STYLES[(k * 3 + j) % len(OTHER_STYLES)] for j in range(3)]
     gender = {"B": "Boy", "G": "Girl"}.get(nm.get("g"), "")
-    spec = [("u", couplet, MAIN_STYLE), ("sheet", couplet, MAIN_STYLE), ("ayat", ayat, c[2]), ("screen", None, MAIN_STYLE),
-            ("promo", None, MAIN_STYLE), ("word", wd, c[0]), ("name", nm, c[1]), ("tools", None, c[2])]
+    # Quran1.4.18 order (user): Sher first, then Ayat, Word, Baby name, then the real Home screen, then the app card + tools
+    spec = [("u", couplet, MAIN_STYLE), ("sheet", couplet, MAIN_STYLE), ("ayat", ayat, c[2]), ("word", wd, c[0]), ("name", nm, c[1]),
+            ("screen", None, MAIN_STYLE), ("promo", None, MAIN_STYLE), ("tools", None, c[2])]
     REEL = {"ayat", "promo", "tools"}  # the reel/story shows the Ayat + app card + tools (the couplet, word and name are only in the carousel)
     feed, reel = [], []
     for i, (kd, data, style) in enumerate(spec, 1):
