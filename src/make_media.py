@@ -22,7 +22,7 @@ START_DAY = datetime.date(2026, 12, 20)  # (old date counter, no longer used)
 USED = {1466, 1952, 1953}
 BY = "Ala Hazrat Imam Ahmad Raza Khan (Hadaiq-e-Bakhshish)"
 MAX_ROMAN = 3
-DUROOD_VOLUME = 0.30  # reel/story background: your own Azaan recording (Adnan Thanwal), soft, fades in and out
+DUROOD_VOLUME = 1.0  # reel/story background: your own Azaan recording (Adnan Thanwal), soft, fades in and out
 
 
 def load_pool():
