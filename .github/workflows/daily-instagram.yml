@@ -44,7 +44,8 @@ jobs:
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y -qq ffmpeg libraqm0 libfribidi0 libharfbuzz0b
-          pip install pillow numpy
+          pip install pillow numpy playwright
+          python -m playwright install --with-deps chromium
       - name: Make pictures and reel
         run: |
           if [ "${{ github.event_name }}" = "schedule" ]; then
