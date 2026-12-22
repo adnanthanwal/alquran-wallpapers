@@ -22,7 +22,7 @@ START_DAY = datetime.date(2026, 12, 20)  # (old date counter, no longer used)
 USED = {1466, 1952, 1953}
 BY = "Ala Hazrat Imam Ahmad Raza Khan (Hadaiq-e-Bakhshish)"
 MAX_ROMAN = 3
-DUROOD_VOLUME = 0.12  # reel background: your own dome-tap naat (same voice as tapping the Home dome), very low
+DUROOD_VOLUME = 0.30  # reel/story background: your own Azaan recording (Adnan Thanwal), soft, fades in and out
 
 
 def load_pool():
@@ -135,7 +135,7 @@ def make(out_dir, offset=0, slot=0):
                 p = os.path.join(out_dir, f"_r{i}.png")
                 img.save(p)
             bucket.append(p)
-    make_reel(reel, os.path.join(out_dir, "reel.mp4"), os.path.join(ROOT, "audio", "naat_dome.m4a"))
+    make_reel(reel, os.path.join(out_dir, "reel.mp4"), os.path.join(ROOT, "audio", "azaan_adnan_thanwal.m4a"))
     for p in reel:
         os.remove(p)
     json.dump({"slides": len(spec), "n": k, "day": day, "slot": slot, "word": wd["roman"], "name": nm["r"], "ayat": f'{ayat["s"]}:{ayat["a"]}'}, open(os.path.join(out_dir, "manifest.json"), "w"))
@@ -158,7 +158,7 @@ def make_reel(pngs, out, audio=None):
         last = nxt
     total = per * len(pngs) + fade
     f.append(f"{last}format=yuv420p,trim=duration={total:.2f}[vout]")
-    if audio:  # own Durood recording, very low volume, soft in and out
+    if audio:  # own Azaan recording (Adnan Thanwal), background, low volume, soft in and out
         f.append(f"[{len(pngs)}:a]atrim=duration={total:.2f},volume={DUROOD_VOLUME},afade=t=in:d=1.5,afade=t=out:st={total - 2.5:.2f}:d=2.5,aformat=sample_rates=44100:channel_layouts=stereo[aout]")
     cmd += ["-filter_complex", ";".join(f), "-map", "[vout]", "-map", "[aout]" if audio else f"{len(pngs)}:a", "-shortest",
             "-c:v", "libx264", "-preset", "veryfast", "-crf", "20", "-pix_fmt", "yuv420p", "-r", "30",
