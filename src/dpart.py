@@ -408,6 +408,22 @@ def render_learn(kind, style, tag, big, big_font, big_lang, roman, en, ur, small
 
 def render_ayat(kind, style, tag, ar, surah, num, ur):
     """Quran1.4.18: 'Ayat of the day' = Arabic ayat + Urdu translation (Kanzul-Iman), sizes shrink until everything fits."""
+    try:  # Quran1.4.47: same look as the app's Home banner (felt patch, embossed gold Arabic, tajweed colours)
+        import json as _j, felt_ayat
+        s_, a_ = [int(x) for x in num.split(":")]
+        raw = _j.load(open(os.path.join(ROOT, "data", "indopak_ayahs.json"), encoding="utf-8"))[str(s_)][a_ - 1]
+        card = felt_ayat.card_png(raw, surah, num, ur, "/tmp/_ayat_card.png")
+        img, d, L, w, h = base_canvas(kind, style)
+        cw = int(w * 0.92); ch = int(card.height * cw / card.width)
+        if ch > h * 0.62:
+            ch = int(h * 0.62); cw = int(card.width * ch / card.height)
+        card = card.resize((cw, ch), Image.LANCZOS)
+        y = int(h * 0.50 - ch / 2) if kind != DP else int((h - ch) / 2)
+        img.paste(card, (int((w - cw) / 2), y), card)
+        footer(ImageDraw.Draw(img, "RGBA"), L, w, h, kind, "", img)
+        return img
+    except Exception as _e:
+        print("felt ayat failed, using plain card:", _e)
     img, d, L, w, h = base_canvas(kind, style)
     top = h * (0.10 if kind == DP else 0.16)
     bottom = h - w * 0.27
