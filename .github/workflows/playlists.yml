@@ -1,5 +1,7 @@
 name: playlists
 on: workflow_dispatch
+permissions:
+  contents: write
 jobs:
   go:
     runs-on: ubuntu-latest
@@ -9,9 +11,7 @@ jobs:
         with: {python-version: '3.11'}
       - run: pip install yt-dlp
       - run: python tools/playlists.py | tee log.txt
-      - uses: actions/upload-artifact@v4
-        with:
-          name: naats
-          path: |
-            raw_naats_all.json
-            log.txt
+      - run: |
+          mkdir -p tools/out && cp raw_naats_all.json log.txt tools/out/
+          git config user.name bot && git config user.email b@b
+          git add tools/out && git commit -m "playlist data" && git pull -q --rebase origin main && git push
