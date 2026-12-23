@@ -1,5 +1,5 @@
 import json, yt_dlp
-P=["PLBCb68AyduIxzkI4cjSadeYMaPHdMRlhi"]
+P=[]
 SINGLE=["jEGLSzFaK0s","AUmFzi5yqvU","KPH14Gq4yJs","YK5YUZx-omg","abjJY79Z7QI","OC1a9VXiU3I","AfSg3N0sMTs","vsdKLgc_HfQ","jyNqohGLYvc","-OQNO--MOZs"]
 out=[];skipped=0;info_pl=[]
 with yt_dlp.YoutubeDL({"extract_flat":True,"quiet":True,"ignoreerrors":True}) as y:
@@ -14,10 +14,14 @@ with yt_dlp.YoutubeDL({"extract_flat":True,"quiet":True,"ignoreerrors":True}) as
             n+=1
             out.append({"id":e["id"],"title_full":t,"channel":e.get("channel") or e.get("uploader") or "","views":e.get("view_count") or 0,"playlist":i+1,"playlist_title":d.get("title","")})
         info_pl.append((p,d.get("title",""),n))
-with yt_dlp.YoutubeDL({"quiet":True,"ignoreerrors":True}) as y:
-    for v in SINGLE:
-        e=y.extract_info("https://www.youtube.com/watch?v="+v,download=False,process=False)
-        if e: out.append({"id":v,"title_full":e.get("title",""),"channel":e.get("channel") or e.get("uploader") or "","views":e.get("view_count") or 0,"playlist":0,"playlist_title":"single"}); info_pl.append((v,"single video",1))
+import urllib.request, urllib.parse
+for v in SINGLE:
+    try:
+        u="https://www.youtube.com/oembed?format=json&url="+urllib.parse.quote("https://www.youtube.com/watch?v="+v,safe="")
+        e=json.load(urllib.request.urlopen(urllib.request.Request(u,headers={"User-Agent":"Mozilla/5.0"}),timeout=20))
+        out.append({"id":v,"title_full":e.get("title",""),"channel":e.get("author_name",""),"views":0,"playlist":0,"playlist_title":"single"}); info_pl.append((v,"single video",1))
+    except Exception as ex:
+        info_pl.append((v,"single FAILED "+str(ex),0))
 json.dump(out,open("raw_naats_all.json","w",encoding="utf-8"),ensure_ascii=False,indent=1)
 for x in info_pl: print(x)
 print("total rows",len(out),"skipped",skipped,"unique ids",len({o['id'] for o in out}))
