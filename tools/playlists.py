@@ -1,6 +1,6 @@
 import json, yt_dlp
-P=[]
-SINGLE=["jEGLSzFaK0s","AUmFzi5yqvU","KPH14Gq4yJs","YK5YUZx-omg","abjJY79Z7QI","OC1a9VXiU3I","AfSg3N0sMTs","vsdKLgc_HfQ","jyNqohGLYvc","-OQNO--MOZs"]
+P=["PLBCb68AyduIwYUNJ4xkullgCM9PFt-KZ-","PLBCb68AyduIzSlkxnWZXK1TQ0Xi4r6uGx","PLdEGYUc1gO5TlSxatI1y3lTcFSbd-2t_u","PLC5sBCT12m0GjsouweAmgrdjKNm3lIb1Z","PLMw2OwVc-Fw1HYKTi1n6dGTAn1xixOgrj","PLb2LSkOQFqxCUDebG4mSl_LQUvrW8LskA"]
+SINGLE=[]
 out=[];skipped=0;info_pl=[]
 with yt_dlp.YoutubeDL({"extract_flat":True,"quiet":True,"ignoreerrors":True}) as y:
     for i,p in enumerate(P):
