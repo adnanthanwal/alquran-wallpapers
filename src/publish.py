@@ -48,6 +48,9 @@ def wait(cid, tries=60):
 def carousel():
     kids = []
     n = json.load(open(os.environ.get("MANIFEST", "manifest.json")))["slides"]
+    if n == 0:
+        print("no carousel in this post (one-shot video)")
+        return
     for i in range(1, n + 1):
         r = call("POST", f"{UID}/media", image_url=f"{MEDIA}/slide{i}.jpg", is_carousel_item="true")
         kids.append(r["id"])

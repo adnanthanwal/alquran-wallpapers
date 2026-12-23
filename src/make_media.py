@@ -167,6 +167,18 @@ def make_reel(pngs, out, audio=None):
     os.replace(out + ".tmp.mp4", out)
 
 
+def oneshot(out_dir):
+    """Quran1.4.57: one-time promo post. If data/oneshot/promo.mp4 exists, ONLY that video is posted (reel + story, no carousel)."""
+    import shutil
+    src = os.path.join(ROOT, "data", "oneshot", "promo.mp4")
+    os.makedirs(out_dir, exist_ok=True)
+    shutil.copy(src, os.path.join(out_dir, "reel.mp4"))
+    json.dump({"slides": 0, "oneshot": True}, open(os.path.join(out_dir, "manifest.json"), "w"))
+    print("ONE-SHOT promo video, no carousel, counter not changed")
+
+
 if __name__ == "__main__":
     arg = lambda n, dflt: sys.argv[sys.argv.index(n) + 1] if n in sys.argv else dflt
+    if os.path.exists(os.path.join(ROOT, "data", "oneshot", "promo.mp4")):
+        oneshot(sys.argv[1]); sys.exit(0)
     make(sys.argv[1], int(arg("--offset", 0)), int(arg("--slot", 0)))
