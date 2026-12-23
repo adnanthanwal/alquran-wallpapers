@@ -1,6 +1,2 @@
-('PLbex-Ic6jUD-jRT09-kwED0WYkpE4s3Vl', 'Sayyed Abdul Wasi Qadri', 16)
-('PL7h9n-OxncoPPQ8rfwQT3PC4OZqprHGeN', 'Safina E Bakhshish by Sayyed Abdul Wasi Razvi Noori', 72)
-('PLvfX1kPO6Fuf3S9_28IJq1RHzEHJXcdjY', 'Sayyed Abdul Wasi Razvi Noori Sahab', 28)
-('PLVWhQP4F4XZ_crqpANsanz3t4N4k20Xj4', 'Sayyed Abdul Wasi qadri best Naat', 41)
-('PLkfJgCiW_k8rVjSuozC_Uu_Q91U-oYbiH', 'Sayyed Abdul Wasi Sahab (Naat Sharif)', 8)
-total rows 165 skipped 0 unique ids 165
+('PLBCb68AyduIxzkI4cjSadeYMaPHdMRlhi', 'Childhood of mueen Qadri', 12)
+total rows 12 skipped 0 unique ids 12
