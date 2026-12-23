@@ -22,7 +22,7 @@ START_DAY = datetime.date(2026, 12, 20)  # (old date counter, no longer used)
 USED = {1466, 1952, 1953}
 BY = "Ala Hazrat Imam Ahmad Raza Khan (Hadaiq-e-Bakhshish)"
 MAX_ROMAN = 3
-DUROOD_VOLUME = 1.0  # reel/story background: your own Azaan recording (Adnan Thanwal), soft, fades in and out
+DUROOD_VOLUME = 1.0  # reel/story background: your own naat voice "Allahumma Salli Ala" (Adnan Thanwal), fades in and out
 
 
 def load_pool():
@@ -135,7 +135,7 @@ def make(out_dir, offset=0, slot=0):
                 p = os.path.join(out_dir, f"_r{i}.png")
                 img.save(p)
             bucket.append(p)
-    make_reel(reel, os.path.join(out_dir, "reel.mp4"), os.path.join(ROOT, "audio", "azaan_adnan_thanwal.m4a"))
+    make_reel(reel, os.path.join(out_dir, "reel.mp4"), os.path.join(ROOT, "audio", "naat_allahumma_adnan_thanwal.m4a"))
     for p in reel:
         os.remove(p)
     json.dump({"slides": len(spec), "n": k, "day": day, "slot": slot, "word": wd["roman"], "name": nm["r"], "ayat": f'{ayat["s"]}:{ayat["a"]}'}, open(os.path.join(out_dir, "manifest.json"), "w"))
