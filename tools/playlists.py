@@ -1,6 +1,6 @@
 import json, yt_dlp
-P=["PL1w5Qizk-osNzAT8X-HDxN34ETE4xXxza","PLrFj0yz6EIKZIWEVeoJygEpAy5hnkXuSz","PL_Qimh-a0fImd-9YWZ9BCjtp7n9k5P1Io","PLu6kvOcKyoj62REftZWNo2V0c3rzq5mqJ","PLmo2PtgqT-63r_JYOAt9BSTUn6xK2lj2T","PLraJ5awQRf1dFif6GPLvJnsNu19DHrVNf","PLrFj0yz6EIKadz_ioWqGfjlrEwOaS-yRL","PLq8VsUYkoCBFUTaF2hhQ6PVfWe6tvo2Qm","PLCKqgHgCPTId62t3u6ok4z2TLZezjPiT-","PLDEjJcXyi3iXUyoGF6EHhsbuNBjv9BNYg","PLqkbOSXe4utCr6p6E0VbZdz83V27nlFTU","PLw7pGSDZ7iGTjgAoEUaTHEF_9QuVUaWNW","PLwI81MNK71tzoL9upUtNiqocrusw0UGkf","PL1MBCyPNG9k-BVHMk6NgDgCQRkHhHzLHI","PLJkDIVE1EKx8"]
-SINGLE=["plhKQ05cKno"]
+P=["PLbex-Ic6jUD-jRT09-kwED0WYkpE4s3Vl","PL7h9n-OxncoPPQ8rfwQT3PC4OZqprHGeN","PLvfX1kPO6Fuf3S9_28IJq1RHzEHJXcdjY","PLVWhQP4F4XZ_crqpANsanz3t4N4k20Xj4","PLkfJgCiW_k8rVjSuozC_Uu_Q91U-oYbiH"]
+SINGLE=[]
 out=[];skipped=0;info_pl=[]
 with yt_dlp.YoutubeDL({"extract_flat":True,"quiet":True,"ignoreerrors":True}) as y:
     for i,p in enumerate(P):
