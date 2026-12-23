@@ -1,11 +1,7 @@
-('jEGLSzFaK0s', 'single video', 1)
-('AUmFzi5yqvU', 'single video', 1)
-('KPH14Gq4yJs', 'single video', 1)
-('YK5YUZx-omg', 'single video', 1)
-('abjJY79Z7QI', 'single video', 1)
-('OC1a9VXiU3I', 'single video', 1)
-('AfSg3N0sMTs', 'single FAILED HTTP Error 401: Unauthorized', 0)
-('vsdKLgc_HfQ', 'single video', 1)
-('jyNqohGLYvc', 'single video', 1)
-('-OQNO--MOZs', 'single video', 1)
-total rows 9 skipped 0 unique ids 9
+('PLBCb68AyduIwYUNJ4xkullgCM9PFt-KZ-', 'Hits of Mueen Qadri', 10)
+('PLBCb68AyduIzSlkxnWZXK1TQ0Xi4r6uGx', 'Mueen qadri favourite kalaam', 21)
+('PLdEGYUc1gO5TlSxatI1y3lTcFSbd-2t_u', 'Mueen Qadri', 53)
+('PLC5sBCT12m0GjsouweAmgrdjKNm3lIb1Z', 'Mueen qadri.', 28)
+('PLMw2OwVc-Fw1HYKTi1n6dGTAn1xixOgrj', 'Mueen qadri Naat', 16)
+('PLb2LSkOQFqxCUDebG4mSl_LQUvrW8LskA', 'Mueen qadri Benglore Naat', 12)
+total rows 140 skipped 0 unique ids 124
