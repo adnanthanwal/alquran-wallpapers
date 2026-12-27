@@ -22,7 +22,18 @@ START_DAY = datetime.date(2026, 12, 20)  # (old date counter, no longer used)
 USED = {1466, 1952, 1953}
 BY = "Ala Hazrat Imam Ahmad Raza Khan (Hadaiq-e-Bakhshish)"
 MAX_ROMAN = 3
-DUROOD_VOLUME = 1.0  # reel/story background: your own naat voice "Allahumma Salli Ala" (Adnan Thanwal), fades in and out
+DUROOD_VOLUME = 0.55  # Quran1.4.106: reel/story background = Islamic background MUSIC (no voice) from audio/bgm, a different track/part for every post
+
+
+def pick_bgm(k):
+    """Every post gets its own background: track = k mod number of tracks, start point moves forward each round so the same part never repeats."""
+    import glob
+    tr = sorted(glob.glob(os.path.join(ROOT, "audio", "bgm", "bgm*.mp3")))
+    path = tr[k % len(tr)]
+    dur = float(subprocess.check_output(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", path]).decode().strip())
+    room = max(dur - 40, 1)
+    off = ((k // len(tr)) * 29 + (k % len(tr)) * 7) % room
+    return path, round(off, 1)
 
 
 def load_pool():
@@ -135,20 +146,22 @@ def make(out_dir, offset=0, slot=0):
                 p = os.path.join(out_dir, f"_r{i}.png")
                 img.save(p)
             bucket.append(p)
-    make_reel(reel, os.path.join(out_dir, "reel.mp4"), os.path.join(ROOT, "audio", "naat_allahumma_adnan_thanwal.m4a"))
+    bg, off = pick_bgm(k)
+    print("background music", os.path.basename(bg), "from", off, "s")
+    make_reel(reel, os.path.join(out_dir, "reel.mp4"), bg, off)
     for p in reel:
         os.remove(p)
     json.dump({"slides": len(spec), "n": k, "day": day, "slot": slot, "word": wd["roman"], "name": nm["r"], "ayat": f'{ayat["s"]}:{ayat["a"]}'}, open(os.path.join(out_dir, "manifest.json"), "w"))
     print("post n", k, "slot", slot, "slides", len(spec), "ayat", ayat["s"], ayat["a"], "word", wd["roman"], "name", nm["r"])
 
 
-def make_reel(pngs, out, audio=None):
+def make_reel(pngs, out, audio=None, start=0):
     per, fade = 3.4, 0.5
     cmd = ["ffmpeg", "-y", "-loglevel", "error"]
     for p in pngs:
         cmd += ["-loop", "1", "-t", str(per + fade), "-framerate", "30", "-i", p]
     if audio:
-        cmd += ["-stream_loop", "-1", "-i", audio]
+        cmd += ["-ss", str(start), "-stream_loop", "-1", "-i", audio]
     else:
         cmd += ["-f", "lavfi", "-t", "90", "-i", "anullsrc=r=44100:cl=stereo"]
     f, last = [], "[0:v]"
@@ -158,7 +171,7 @@ def make_reel(pngs, out, audio=None):
         last = nxt
     total = per * len(pngs) + fade
     f.append(f"{last}format=yuv420p,trim=duration={total:.2f}[vout]")
-    if audio:  # own Azaan recording (Adnan Thanwal), background, low volume, soft in and out
+    if audio:  # background music, soft in and out
         f.append(f"[{len(pngs)}:a]atrim=duration={total:.2f},volume={DUROOD_VOLUME},afade=t=in:d=1.5,afade=t=out:st={total - 2.5:.2f}:d=2.5,aformat=sample_rates=44100:channel_layouts=stereo[aout]")
     cmd += ["-filter_complex", ";".join(f), "-map", "[vout]", "-map", "[aout]" if audio else f"{len(pngs)}:a", "-shortest",
             "-c:v", "libx264", "-preset", "veryfast", "-crf", "20", "-pix_fmt", "yuv420p", "-r", "30",
