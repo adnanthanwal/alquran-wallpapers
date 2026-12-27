@@ -22,7 +22,7 @@ START_DAY = datetime.date(2026, 12, 20)  # (old date counter, no longer used)
 USED = {1466, 1952, 1953}
 BY = "Ala Hazrat Imam Ahmad Raza Khan (Hadaiq-e-Bakhshish)"
 MAX_ROMAN = 3
-DUROOD_VOLUME = 0.55  # Quran1.4.106: reel/story background = Islamic background MUSIC (no voice) from audio/bgm, a different track/part for every post
+DUROOD_VOLUME = 1.0  # Quran1.4.106: reel/story background = Islamic background MUSIC (no voice) from audio/bgm, a different track/part for every post
 
 
 def pick_bgm(k):
